@@ -1,0 +1,41 @@
+// Prisma schema for Finance Dashboard
+// SQLite datasource for simplicity
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+// Note: Prisma stores enums as TEXT in SQLite and enforces valid values at ORM level
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("VIEWER")   // VIEWER | ANALYST | ADMIN
+  status    String   @default("ACTIVE")   // ACTIVE | INACTIVE
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Record {
+  id        String   @id @default(uuid())
+  amount    Float
+  type      String                         // INCOME | EXPENSE
+  category  String
+  date      DateTime
+  notes     String?
+  isDeleted Boolean  @default(false)       // soft delete flag
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("records")
+}
